@@ -32,19 +32,12 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
-  // await app.register(fastifyStatic, {
-  //   root: join(__dirname, '..', 'public'),
-  //   prefix: '/',
-  // });
+  const browserPath = join(__dirname, 'public', 'browser');
 
-  const fastify = app.getHttpAdapter().getInstance();
-
-  // Angular SPA fallback
-  // fastify.get('/*', (req, reply) => {
-  //   if (!req.url.startsWith('/api')) {
-  //     return reply.sendFile('index.html');
-  //   }
-  // });
+  await app.register(fastifyStatic, {
+    root: browserPath,
+    prefix: '/',
+  });
 
   const config = new DocumentBuilder()
     .setTitle('Workflow example')
@@ -67,10 +60,13 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
   console.log(
-    `\n\n\tApplication Running On http://localhost:${process.env.PORT ?? 3000}`,
+    `\n\n\tWebpage Running On http://localhost:${process.env.PORT ?? 3000}`,
   );
   console.log(
-    `\n\tSwagger UI running On http://localhost:${process.env.PORT ?? 3000}/api   ${__dirname}`,
+    `\n\tBackend Running On http://localhost:${process.env.PORT ?? 3000}/api`,
+  );
+  console.log(
+    `\n\tSwagger UI running On http://localhost:${process.env.PORT ?? 3000}/api/docs`,
   );
 }
 bootstrap();

@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "build:server": "cd server && nest build",
+    "build:client": "cd client && ng build",
+    "build": " npm run build:server && npm run build:client",
+    "start": "cd server && node dist/main"
+  }
+}
