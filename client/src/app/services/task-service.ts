@@ -27,4 +27,8 @@ export class TaskService {
   removeTask(tId: number) {
     return this.http.delete(`${this.baseUrl}${this.taskUrl.DELETE}${tId}`);
   }
+
+  updateStatus(tId: number, status: 'to-do' | 'in-progress' | 'completed') {
+    return this.http.patch(`${this.baseUrl}${this.taskUrl.UPDATE}${tId}`, { status });
+  }
 }

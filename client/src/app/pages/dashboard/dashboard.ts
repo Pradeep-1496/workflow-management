@@ -8,15 +8,11 @@ import { TaskService } from '../../services/task-service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../services/user-service';
 import { CommentService } from '../../services/comment-service';
+import { TimeAgoPipe } from './time-ago.pipe';
 
-import { WorkspaceMemberService, WorkspaceMember } from '../../services/workspace-member-service';
+import { WorkspaceMemberService } from '../../services/workspace-member-service';
 import { LogService, LogFilterOptions } from '../../services/log-service';
 import { LogResponse } from '../../models/log.model';
-
-interface UserBasic {
-  userId: number;
-  email: string;
-}
 
 type ModalType =
   | 'createWorkspace'
@@ -30,12 +26,13 @@ type ModalType =
   | 'updateMemberRole'
   | 'deleteWorkspace'
   | 'manageMembers'
+  | 'updateTask'
   | null;
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, Logout],
+  imports: [CommonModule, ReactiveFormsModule, Logout, TimeAgoPipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -135,6 +132,9 @@ export class Dashboard implements OnInit {
   UpdateMemberRoleForm = new FormGroup({
     role: new FormControl(null, [Validators.required]),
   });
+  UpdateTaskStatusForm = new FormGroup({
+    status: new FormControl(null, [Validators.required]),
+  });
   DeleteWorkspaceForm = new FormGroup({
     confirmEmail: new FormControl('', [Validators.required, Validators.email]),
   });
@@ -203,6 +203,12 @@ export class Dashboard implements OnInit {
     this.openModal('createComment');
   }
 
+  openUpdateTaskModal(taskId: number): void {
+    this.resetForm();
+    this.selectedTaskId = taskId;
+    this.openModal('updateTask');
+  }
+
   openUpdateMemberRoleModal(memberId: number): void {
     this.resetForm();
     this.selectedMemberId = memberId;
@@ -243,6 +249,7 @@ export class Dashboard implements OnInit {
     this.AssignTaskForm.reset();
     this.CreateCommentForm.reset();
     this.UpdateMemberRoleForm.reset();
+    this.UpdateTaskStatusForm.reset();
     this.DeleteWorkspaceForm.reset();
     this.selectedBoardId = null;
     this.selectedListId = null;
@@ -422,9 +429,7 @@ export class Dashboard implements OnInit {
     return this.logService.getLogTypeClass(type);
   }
 
-  formatLogTime(timestamp: string): string {
-    return this.logService.formatLogTime(timestamp);
-  }
+
 
   // ┌── [INFO] ──────────────────────────────────────────────────────────────────┐
   // │   Post Methods                                                             │
@@ -559,6 +564,25 @@ export class Dashboard implements OnInit {
       });
     } else {
       this.UpdateMemberRoleForm.markAllAsTouched();
+    }
+  }
+
+  updateTaskStatus(tId: number | null) {
+    if (!tId) return;
+    const status = this.UpdateTaskStatusForm.value.status;
+
+    if (this.UpdateTaskStatusForm.valid && status) {
+      this.taskService.updateStatus(tId, status).subscribe({
+        next: (res) => {
+          console.log(res);
+          this.UpdateTaskStatusForm.reset();
+          this.closeModal();
+          this.refreshCurrentWorkspace();
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
     }
   }
 

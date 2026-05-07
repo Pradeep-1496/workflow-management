@@ -113,22 +113,22 @@
   letter-spacing: 0.05em;
 }
 
-.type-log {
+.type-boards {
   background: #dbeafe;
   color: #1e40af;
 }
 
-.type-warn {
+.type-tasks {
   background: #fef3c7;
   color: #92400e;
 }
 
-.type-error {
+.type-workspaces {
   background: #fef2f2;
   color: #991b1b;
 }
 
-.type-info {
+.type-comments {
   background: #d1fae5;
   color: #065f46;
 }

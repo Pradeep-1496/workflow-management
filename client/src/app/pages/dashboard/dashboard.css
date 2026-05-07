@@ -445,11 +445,13 @@
 }
 
 .btn-icon.danger {
+  background: #ffb9b9;
+
   color: #ef4444;
 }
 
 .btn-icon.danger:hover {
-  background: #fef2f2;
+  background: #ffb9b9;
   color: #dc2626;
 }
 
@@ -628,6 +630,13 @@
   line-height: 1.4;
 }
 
+.task-age {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+  display: block;
+}
+
 .task-status {
   font-size: 0.75rem;
   font-weight: 600;
@@ -706,9 +715,21 @@
   line-height: 1.5;
 }
 
+.comment-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
 .comment-author {
   font-size: 0.75rem;
   color: #64748b;
+}
+
+.comment-age {
+  font-size: 0.75rem;
+  color: #94a3b8;
 }
 
 /* ============================================

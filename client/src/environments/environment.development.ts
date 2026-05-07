@@ -35,6 +35,7 @@ export const environment = {
     GET_ALL: 'tasks',
     GET_FROM_LIST: 'tasks/list/',
     ASSIGN_TASK: 'tasks/assign',
+    UPDATE: 'tasks/',
     DELETE: 'tasks/',
   },
   COMMENTS: {

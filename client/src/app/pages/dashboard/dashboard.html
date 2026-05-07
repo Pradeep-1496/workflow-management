@@ -52,10 +52,7 @@
       </button>
 
       @if (WholeData().role === 'Owner') {
-        <button
-          class="btn btn-danger btn-create-workspace"
-          (click)="openDeleteWorkspaceModal()"
-        >
+        <button class="btn btn-danger btn-create-workspace" (click)="openDeleteWorkspaceModal()">
           Delete Workspace
         </button>
       }
@@ -222,41 +219,10 @@
                           <div class="task-header">
                             <h5 class="task-title">{{ task.taskName }}</h5>
 
-                            <div class="task-actions-header">
-                              @if (WholeData().role === 'Owner') {
-                                <button
-                                  class="btn-icon danger"
-                                  (click)="removeTask(task.taskId)"
-                                  title="Delete Task"
-                                >
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                                    <path
-                                      d="M3 6h18"
-                                      stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                    />
-                                    <path
-                                      d="M8 6V4h8v2"
-                                      stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                    />
-                                    <path
-                                      d="M6 6l1 14h10l1-14"
-                                      stroke="currentColor"
-                                      stroke-width="2"
-                                    />
-                                    <path
-                                      d="M10 11v6M14 11v6"
-                                      stroke="currentColor"
-                                      stroke-width="2"
-                                      stroke-linecap="round"
-                                    />
-                                  </svg>
-                                </button>
+                            <div class="task-meta-row">
+                              @if (task.created_at) {
+                                <small class="task-age">{{ task.created_at | timeAgo }}</small>
                               }
-
                               <span
                                 class="task-status"
                                 [class]="'status-' + (task.status?.toLowerCase() || 'to-do')"
@@ -286,6 +252,45 @@
                             >
                               Comment
                             </button>
+                            <button
+                              class="btn-small btn-secondary"
+                              (click)="openUpdateTaskModal(task.taskId)"
+                            >
+                              Update Status
+                            </button>
+                            @if (WholeData().role === 'Owner') {
+                              <button
+                                class="btn-icon danger"
+                                (click)="removeTask(task.taskId)"
+                                title="Delete Task"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                  <path
+                                    d="M3 6h18"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                  />
+                                  <path
+                                    d="M8 6V4h8v2"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                  />
+                                  <path
+                                    d="M6 6l1 14h10l1-14"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                  />
+                                  <path
+                                    d="M10 11v6M14 11v6"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                  />
+                                </svg>
+                              </button>
+                            }
                           </div>
 
                           @if (task.comments?.length) {
@@ -293,9 +298,16 @@
                               @for (comment of task.comments; track comment.commentId) {
                                 <div class="comment">
                                   <p class="comment-text">{{ comment.commentContent }}</p>
-                                  <small class="comment-author">{{
-                                    comment.user?.email || comment.email
-                                  }}</small>
+                                  <small class="comment-meta">
+                                    <span class="comment-author">{{
+                                      comment.user?.email || comment.email
+                                    }}</span>
+                                    @if (comment.created_at) {
+                                      <span class="comment-age">{{
+                                        comment.created_at | timeAgo
+                                      }}</span>
+                                    }
+                                  </small>
                                 </div>
                               }
                             </div>
@@ -504,7 +516,7 @@
                       </td>
                       <td class="col-action">{{ log.action }}</td>
                       <td class="col-date" title="{{ log.created_at }}">
-                        {{ formatLogTime(log.created_at) }}
+                        {{ log.created_at }}
                       </td>
                     </tr>
                   }
@@ -666,7 +678,8 @@
         </div>
         <div class="modal-body">
           <div class="alert alert-danger">
-            <strong>Warning:</strong> This action cannot be undone. All boards, lists, tasks, and member assignments will be permanently deleted.
+            <strong>Warning:</strong> This action cannot be undone. All boards, lists, tasks, and
+            member assignments will be permanently deleted.
           </div>
           <form [formGroup]="DeleteWorkspaceForm" (ngSubmit)="deleteWorkspace()">
             <div class="form-group">
@@ -677,9 +690,15 @@
                 formControlName="confirmEmail"
                 class="form-control"
                 placeholder="Enter your email to confirm"
-                [class.error]="DeleteWorkspaceForm.get('confirmEmail')?.invalid && DeleteWorkspaceForm.get('confirmEmail')?.touched"
+                [class.error]="
+                  DeleteWorkspaceForm.get('confirmEmail')?.invalid &&
+                  DeleteWorkspaceForm.get('confirmEmail')?.touched
+                "
               />
-              @if (DeleteWorkspaceForm.get('confirmEmail')?.invalid && DeleteWorkspaceForm.get('confirmEmail')?.touched) {
+              @if (
+                DeleteWorkspaceForm.get('confirmEmail')?.invalid &&
+                DeleteWorkspaceForm.get('confirmEmail')?.touched
+              ) {
                 <small class="error-text">Please enter a valid email address</small>
               }
             </div>
@@ -757,6 +776,36 @@
               <p>No members yet. Use "Assign Member" to add users.</p>
             </div>
           }
+        </div>
+      }
+
+      <!-- Update Task Status Modal -->
+      @if (activeModal() === 'updateTask') {
+        <div class="modal-header">
+          <h2>Update Task Status</h2>
+          <button class="modal-close" (click)="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="UpdateTaskStatusForm" (ngSubmit)="updateTaskStatus(selectedTaskId)">
+            <div class="form-group">
+              <label> Status</label>
+              <select formControlName="status" class="form-control">
+                <option value="to-do">To-Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="UpdateTaskStatusForm.invalid"
+              >
+                Update Status
+              </button>
+            </div>
+          </form>
         </div>
       }
     </div>
